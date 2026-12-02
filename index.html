@@ -232,11 +232,11 @@ const PRE=[['Dnevni prostor',48,'D'],['Dnevna soba',30,'D'],['Kuhinja z jedilnic
 let UID=1;const R=(n,a,z)=>({id:UID++,n,a,z});
 const TPL={
  mini:{l:'Mini',d2:'~40 m², en prostor',w:9.4,d:5.8,et:1,gal:false,svp:false,roof:'dvokapnica',nak:40,r:{P:[R('Dnevni prostor',24,'D'),R('Kopalnica',4.5,'S'),R('Shramba',3,'S'),R('Vetrolov',2.5,'K')]}},
- galerija:{l:'Galerija',d2:'~70 m², spanje pod streho',w:10.25,d:6.4,et:1,gal:true,svp:false,roof:'dvokapnica',nak:45,r:{P:[R('Dnevni prostor',30,'D'),R('Kopalnica',5,'S'),R('Shramba',3,'S'),R('Vetrolov',3,'K')]}},
+ galerija:{l:'Galerija',d2:'~80 m², spanje pod streho',w:11.25,d:7,et:1,gal:true,svp:false,stp:'U',roof:'dvokapnica',nak:45,r:{P:[R('Dnevni prostor',30,'D'),R('Kopalnica',5,'S'),R('Shramba',3,'S'),R('Vetrolov',3,'K')]}},
  atelje:{l:'Atelje',d2:'~75 m², svetlobni pas',w:12,d:7.6,et:1,gal:false,svp:true,roof:'dvokapnica',nak:30,r:{P:[R('Spalnica',14.5,'N'),R('Dnevni prostor',25,'D'),R('Kopalnica',6,'S'),R('Shramba',3,'S'),R('Tehnični prostor',3,'S'),R('Vetrolov',3.5,'K')]}},
- dvoetazna:{l:'Dvoetažna',d2:'~95 m², 2 sobi',w:8.6,d:7.6,et:2,gal:false,svp:false,roof:'dvokapnica',nak:40,r:{P:[R('Dnevni prostor',32,'D'),R('WC',2.5,'S'),R('Shramba in tehnika',3.5,'S'),R('Vetrolov',3,'K')],N1:[R('Spalnica',13,'N'),R('Otroška soba',10,'N'),R('Kopalnica',6,'S'),R('Garderoba',3,'S')]}}
+ dvoetazna:{l:'Dvoetažna',d2:'~95 m², 2 sobi',w:8.6,d:7.6,et:2,gal:false,svp:false,stp:'V',roof:'dvokapnica',nak:40,r:{P:[R('Dnevni prostor',32,'D'),R('WC',2.5,'S'),R('Shramba in tehnika',3.5,'S'),R('Vetrolov',3,'K')],N1:[R('Spalnica',13,'N'),R('Otroška soba',10,'N'),R('Kopalnica',6,'S'),R('Garderoba',3,'S')]}}
 };
-function defState(){const t=TPL.galerija;return {tip:'galerija',vhod:'V',kon:'odprt',fas:'rdeca',acc:'bela',proj:'Moja hiška',inv:'',lok:'',pw:22,pd:28,road:'J',odm:6,w:t.w,d:t.d,et:t.et,gal:t.gal,svp:t.svp,klet:false,roof:t.roof,nak:t.nak,sleme:'x',mat:'les',izv:'kljuc',rooms:JSON.parse(JSON.stringify({K:[],P:t.r.P,N1:t.r.N1||[],N2:[]}))};}
+function defState(){const t=TPL.galerija;return {tip:'galerija',stp:'U',vhod:'V',kon:'odprt',fas:'rdeca',acc:'bela',proj:'Moja hiška',inv:'',lok:'',pw:22,pd:28,road:'J',odm:6,w:t.w,d:t.d,et:t.et,gal:t.gal,svp:t.svp,klet:false,roof:t.roof,nak:t.nak,sleme:'x',mat:'les',izv:'kljuc',rooms:JSON.parse(JSON.stringify({K:[],P:t.r.P,N1:t.r.N1||[],N2:[]}))};}
 let state=defState();
 
 /* ---------- pomožne ---------- */
@@ -269,12 +269,12 @@ function floors(S=state){const g=S.gal&&+S.et===1;return (S.klet?['K']:[]).conca
 function lvl(f){return f==='K'?-2.9:f==='P'?0:f==='G'?2.75:f==='N1'?3:6}
 function geo(S=state){
  const M=MAT[S.mat],t=M.t,W=+S.w,D=+S.d,fl=floors(S),n=+S.et,gal=!!S.gal&&n===1,cl=S.svp?0.8:0,base=gal?3.2:n*3,Hw=base+cl,tn=Math.tan(S.nak*Math.PI/180);
- const ov=S.roof==='ravna'?0.15:0.75,rt=S.roof==='ravna'?0.45:0.3,Wi=W-2*t,Di=D-2*t,c=Di>=6.2?1.2:0,stairs=fl.length>1,sd=stairData(gal?2.75:3.0),lw=1.1,stW=sd.run+lw+0.1;
+ const ov=S.roof==='ravna'?0.15:0.75,rt=S.roof==='ravna'?0.45:0.3,Wi=W-2*t,Di=D-2*t,c=Di>=6.2?1.2:0,stairs=fl.length>1,sd=stairData(gal?2.75:3.0),lw=1.1,stp=['U','R','V'].includes(S.stp)?S.stp:'U',la=1.0,stW=stp==='V'?2.2:stp==='R'?(sd.n-1)*sd.g/100+la+0.15:sd.run+lw+la+0.1;
  let dN=(Di-c)*(1-1/PHI);dN=clamp(dN,stairs?2.42:1.9,Math.max(2.42,Math.min(4.0,(Di-c)*0.5)));
  const dS=Di-c-dN,gw0=gal?Math.min(Wi-2.4,Math.max(stW+1.2,Wi*0.45)):0,gw=gal&&gw0-stW<1.6?stW:gw0;
  const pS=(S.rooms.P||[]).filter(r=>r.z==='D'||r.z==='N'),cP=pS.length>1?(c||1.2):0,cvP=cP>0?D-t-dN-cP/2:D-t-dN/2;
  const btp=W*D*n+(gal?(gw+t)*D:0)+(S.klet?W*D:0);
- return {S,M,t,W,D,fl,n,gal,cl,base,Hw,tn,ov,rt,Wi,Di,c,cP,cvP,stairs,stW,sd,lw,dN,dS,gw,btp};
+ return {S,M,t,W,D,fl,n,gal,cl,base,Hw,tn,ov,rt,Wi,Di,c,cP,cvP,stairs,stW,sd,lw,stp,la,dN,dS,gw,btp};
 }
 function roofZ(G,u,v){const {W,D,tn}=G;switch(G.S.roof){case 'ravna':return 0;case 'enokapnica':return tn*v;case 'dvokapnica':return G.S.sleme==='x'?tn*Math.min(v,D-v):tn*Math.min(u,W-u);default:return tn*Math.min(u,W-u,v,D-v)}}
 function fillBand(items,x0,x1,y0,y1,band){
@@ -321,7 +321,7 @@ function roomLight(G,F,r){let A=0;for(const w of F.win){if(w.kind==='entry')cont
 function checks(G,L){const S=G.S,st=site(G),sd=G.sd,out=[],c=(ok,t,v,ref)=>out.push({ok,t,v,ref});
  const all2=G.fl.flatMap(f=>L[f].rooms.map(r=>({...r,f})));
  c(3.0-0.32>=2.5,'Svetla višina bivalnih prostorov ≥ 2,50 m',fm2(3.0-0.32)+' m','Pravilnik o min. tehn. zahtevah, 12. člen');
- if(G.stairs){c(sd.h<=19&&sd.g>=25,'Stopnice v hiši: višina ≤ 19 cm, globina ≥ 25 cm',sd.n+' × '+fm1(sd.h)+' / '+sd.g+' cm','Pravilnik, tabela stopnic');const s2=2*sd.h+sd.g;c(s2>=60&&s2<=65,'Udobna hoja: 2h + g = 60–65 cm',fm1(s2)+' cm','pravilo dolžine koraka');const rw=(G.dN-0.22)/2;c(rw>=0.9,'Širina stopniščne rame ≥ 0,90 m',fm2(rw)+' m','priporočilo');c(true,'Ograja ≥ 1,00 m, odprtine ≤ 12 cm, ročaj ob stopnicah','predvideno','Pravilnik, 6. člen')}
+ if(G.stairs){c(sd.h<=19&&(G.stp==='V'||sd.g>=25),G.stp==='V'?'Stopnice v hiši: višina ≤ 19 cm':'Stopnice v hiši: višina ≤ 19 cm, globina ≥ 25 cm',sd.n+' × '+fm1(sd.h)+' / '+sd.g+' cm','Pravilnik, tabela stopnic');const s2=2*sd.h+sd.g;c(s2>=60&&s2<=65,'Udobna hoja: 2h + g = 60–65 cm',fm1(s2)+' cm','pravilo dolžine koraka');const rw=G.stp==='R'?1.0:G.stp==='V'?0.9:(G.dN-0.22)/2;c(rw>=0.9,'Širina stopniščne rame ≥ 0,90 m',fm2(rw)+' m','priporočilo');if(G.stp==='V'){const gw2=2*Math.PI*0.6*(330/360)/(sd.n-1);c(gw2>=0.2,'Zavite stopnice: nastop na hodni črti ≥ 20 cm',fm1(gw2*100)+' cm','priporočilo')}else c(true,'Izstopni podest na vrhu stopnic ≥ 1,00 m','podest '+fm2(G.la)+' m','varen izstop');c(true,'Ograja ≥ 1,00 m, odprtine ≤ 12 cm, ročaj ob stopnicah','predvideno','Pravilnik, 6. člen')}
  const sh=all2.filter(r=>/shramb/i.test(r.n)).reduce((s,r)=>s+r.area,0);c(sh>=3,'Shramba ≥ 3 m²',fm1(sh)+' m²','Pravilnik, 10. člen');
  c(all2.some(r=>/kopal/i.test(r.n)),'Ločen prostor za osebno higieno',all2.some(r=>/kopal/i.test(r.n))?'kopalnica':'manjka','Pravilnik, 10. člen');
  c(all2.some(r=>r.corr||/vetrolov|hodnik/i.test(r.n)),'Predprostor ob vhodu','hodnik / vetrolov','Pravilnik, 10. člen');
@@ -370,7 +370,7 @@ function galleryLayout(G){
  for(const r of rooms)if(!r.stair){const q=furnish(r,{w:near(r.x0,t),e:near(r.x1,W-t)});r.furn=q.it;r.fail=q.fail}
  doors.push({x:st.ix0,y:st.y0,w:st.ix1-st.ix0,dir:0});
  const gd=rooms[2];if(gd){const dw=Math.min(0.8,gd.ix1-gd.ix0-0.2);if(dw>=0.5)doors.push({x:gd.ix0+(gd.ix1-gd.ix0-dw)/2,y:gd.y0,w:dw,dir:1})}
- const sd=G.S.vhod==='Z'?'V':'Z',dd=y2-t,q=Math.min(1.4,dd-0.6);if(q>=1)win.push({side:sd,a:t+(dd-q)/2,b:t+(dd+q)/2,sill:0.5,h:q,kind:'win',f:'G'});
+ const sd=G.S.vhod==='Z'?'V':'Z',dd=y2-t,q=Math.min(1.6,dd-0.6);if(q>=1)win.push({side:sd,a:t+(dd-q)/2,b:t+(dd+q)/2,sill:0.5,h:q,kind:'win',f:'G'});
  clearDoors(G,rooms,doors,win);
  const voids=[{x0:G.S.vhod==='Z'?t:gx1,x1:G.S.vhod==='Z'?gx0:W-t,y0:t,y1:D-t}];
  return {f:'G',rooms,win:mergeWin(win),doors,deck:null,voids,cf:0,y1:y2,y2,net:rooms.filter(r=>!r.stair).reduce((s,r)=>s+r.area,0)};
@@ -481,10 +481,20 @@ function drawPlan(G,F,box,o={}){
  for(const r of F.rooms){s+=Rc(X(r.ix0),Y(r.iy1),(r.ix1-r.ix0)*k,(r.iy1-r.iy0)*k,o.tint?ZC[r.z]:'#fff');const ft=floorType(r);if(!o.simple&&ft)s+=Rc(X(r.ix0),Y(r.iy1),(r.ix1-r.ix0)*k,(r.iy1-r.iy0)*k,`url(#${ft}${id})`)}
  if(F.f==='P'&&G.gal){const ex=G.S.vhod==='Z'?G.W-G.t-G.gw:G.t+G.gw;s+=Ln(X(ex),Y(G.t),X(ex),Y(G.D-G.t-G.dN),'#777',0.12,'stroke-dasharray="2 1"')+T(X(ex)+(G.S.vhod==='Z'?1.2:-1.2),Y(G.t)-1.6,'rob galerije',{fs:1.3,a:G.S.vhod==='Z'?'start':'end',c:'#888'})}
  for(const v of (F.voids||[])){s+=Rc(X(v.x0),Y(v.y1),(v.x1-v.x0)*k,(v.y1-v.y0)*k,'#fff');if(!o.simple){s+=Ln(X(v.x0),Y(v.y0),X(v.x1),Y(v.y1),'#c4c4c4',0.07,'stroke-dasharray="1.2 0.8"')+Ln(X(v.x0),Y(v.y1),X(v.x1),Y(v.y0),'#c4c4c4',0.07,'stroke-dasharray="1.2 0.8"')+T(X((v.x0+v.x1)/2),Y((v.y0+v.y1)/2)+2.6,'ZRAČNI PROSTOR',{fs:1.6,a:'middle',c:'#999',ls:0.3,halo:1})}const ex=G.S.vhod==='Z'?v.x1:v.x0,dx=G.S.vhod==='Z'?-0.06:0.06;s+=Ln(X(ex),Y(v.y0),X(ex),Y(v.y1),'#111',0.14)+Ln(X(ex+dx),Y(v.y0),X(ex+dx),Y(v.y1),'#111',0.07)}
- for(const r of F.rooms)if(r.stair){const x0=r.ix0+G.lw,ym=(r.iy0+r.iy1)/2;s+=Rc(X(r.ix0),Y(r.iy1),(r.ix1-r.ix0)*k,(r.iy1-r.iy0)*k,'#fff');
-  for(let i=0;i<=G.sd.nf;i++){const x=x0+i*G.sd.g/100;s+=Ln(X(x),Y(r.iy0),X(x),Y(r.iy1),'#777',0.08)}
-  s+=Ln(X(x0),Y(r.iy0),X(x0),Y(r.iy1),'#555',0.1)+Rc(X(x0),Y(ym+0.04),(r.ix1-x0)*k,0.08*k,'#111');
-  const a1=(r.iy0+ym)/2,a2=(ym+r.iy1)/2;s+=`<circle cx="${r2(X(r.ix1-0.25))}" cy="${r2(Y(a1))}" r="0.45" fill="#111"/>`+Pl([[X(r.ix1-0.25),Y(a1)],[X(r.ix0+0.55),Y(a1)],[X(r.ix0+0.55),Y(a2)],[X(r.ix1-0.45),Y(a2)]],'#111',0.12)+Pg([[X(r.ix1-0.2),Y(a2)],[X(r.ix1-0.5),Y(a2)+0.7],[X(r.ix1-0.5),Y(a2)-0.7]],'#111')}
+ for(const r of F.rooms)if(r.stair){s+=Rc(X(r.ix0),Y(r.iy1),(r.ix1-r.ix0)*k,(r.iy1-r.iy0)*k,'#fff');const g=G.sd.g/100,ym=(r.iy0+r.iy1)/2,AH=(x,y,dx)=>Pg([[X(x),Y(y)],[X(x-dx*0.3),Y(y)+0.7],[X(x-dx*0.3),Y(y)-0.7]],'#111');
+  if(G.stp==='U'){const x0=r.ix0+G.lw,xr=x0+G.sd.run;for(let i=0;i<=G.sd.nf;i++){const x=x0+i*g;s+=Ln(X(x),Y(r.iy0),X(x),Y(r.iy1),'#777',0.08)}
+   s+=Ln(X(x0),Y(r.iy0),X(x0),Y(r.iy1),'#555',0.1)+Ln(X(xr),Y(r.iy0),X(xr),Y(r.iy1),'#555',0.1)+Rc(X(x0),Y(ym+0.04),(xr-x0)*k,0.08*k,'#111');
+   const a1=(r.iy0+ym)/2,a2=(ym+r.iy1)/2;s+=`<circle cx="${r2(X(xr-0.2))}" cy="${r2(Y(a1))}" r="0.45" fill="#111"/>`+Pl([[X(xr-0.2),Y(a1)],[X(r.ix0+0.55),Y(a1)],[X(r.ix0+0.55),Y(a2)],[X(xr+0.35),Y(a2)]],'#111',0.12)+AH(xr+0.55,a2,1);
+   if(!o.simple)s+=T(X((xr+r.ix1)/2),Y(ym)+0.6,'podest',{fs:1.2,a:'middle',c:'#999'})}
+  else if(G.stp==='R'){const y0=r.iy1-1.0,x0=r.ix0+0.15,xr=x0+(G.sd.n-1)*g,yc=y0+0.5;for(let i=0;i<G.sd.n;i++){const x=x0+i*g;s+=Ln(X(x),Y(y0),X(x),Y(r.iy1),'#777',0.08)}
+   s+=Ln(X(x0),Y(y0),X(xr),Y(y0),'#555',0.12)+Ln(X(xr),Y(y0),X(xr),Y(r.iy1),'#555',0.1);
+   s+=`<circle cx="${r2(X(x0+0.2))}" cy="${r2(Y(yc))}" r="0.45" fill="#111"/>`+Ln(X(x0+0.2),Y(yc),X(xr+0.3),Y(yc),'#111',0.12)+AH(xr+0.5,yc,1);
+   if(!o.simple)s+=T(X((xr+r.ix1)/2),Y(yc)+0.6,'podest',{fs:1.2,a:'middle',c:'#999'})}
+  else{const cx=r.ix0+0.1+1.0,cy=ym,R0=1.0,n=G.sd.n,th0=-75*Math.PI/180,dt=330*Math.PI/180/(n-1),P2=(rr,a)=>[X(cx+rr*Math.cos(a)),Y(cy+rr*Math.sin(a))];
+   s+=`<circle cx="${r2(X(cx))}" cy="${r2(Y(cy))}" r="${r2(R0*k)}" fill="#fff" stroke="#555" stroke-width="0.12"/><circle cx="${r2(X(cx))}" cy="${r2(Y(cy))}" r="${r2(0.09*k)}" fill="#111"/>`;
+   for(let i=0;i<n;i++){const a=th0+i*dt,[p1,q1]=P2(0.09,a),[p2,q2]=P2(R0,a);s+=Ln(p1,q1,p2,q2,'#777',0.08)}
+   const arc=[];for(let i=0;i<=40;i++)arc.push(P2(0.6,th0+dt*0.5+(330*Math.PI/180-dt)*i/40));const [s0x,s0y]=arc[0];s+=`<circle cx="${r2(s0x)}" cy="${r2(s0y)}" r="0.45" fill="#111"/>`+Pl(arc,'#111',0.12);
+   const ae=th0+330*Math.PI/180-dt*0.2,[ex,ey]=P2(0.6,ae),[tx,ty]=[-Math.sin(ae),Math.cos(ae)];s+=Pg([[ex+tx*0.9*k/7,ey-ty*0.9*k/7],[ex-ty*0.6,ey-tx*0.6],[ex+ty*0.6,ey+tx*0.6]],'#111')}}
  if(!o.simple)for(const r of F.rooms)for(const fu of (r.furn||[])){const [a,b,c2,e]=fu.r;s+=Rc(X(a),Y(e),(c2-a)*k,(e-b)*k,fu.k==='tv'?'#cfcfcf':'#fff','#8f8f8f',0.09);for(const q of fu.sub)s+=Rc(X(q[0]),Y(q[3]),(q[2]-q[0])*k,(q[3]-q[1])*k,'none','#b3b3b3',0.07);for(const [cx,cy,rr] of fu.circ)s+=`<circle cx="${r2(X(cx))}" cy="${r2(Y(cy))}" r="${r2(rr*k)}" fill="none" stroke="#b3b3b3" stroke-width="0.07"/>`;if(fu.k==='ward'||fu.k==='shelf')s+=Ln(X(a),Y(b),X(c2),Y(e),'#c4c4c4',0.06)}
  if(!o.simple){
   for(const d of F.doors){s+=Rc(X(d.x),Y(d.y+0.08),d.w*k,0.16*k,'#fff');if(!d.dir)continue;
@@ -504,7 +514,7 @@ function drawPlan(G,F,box,o={}){
    else s+=Ln(X(x0+t*0.46),Y(y0),X(x0+t*0.46),Y(y1),'#111',0.07)+Ln(X(x0+t*0.54),Y(y0),X(x0+t*0.54),Y(y1),'#111',0.07)}
  }
  F.rooms.forEach((r,i)=>{const cx=X((r.ix0+r.ix1)/2),cy=Y((r.iy0+r.iy1)/2),wm=(r.ix1-r.ix0)*k,hm=(r.iy1-r.iy0)*k;
-  if(!o.simple){const lx=r.stair?X(r.ix0+G.lw/2):cx;s+=T(lx,cy+0.8,String(i+1),{fs:2.3,fw:700,a:'middle',halo:1});return}
+  if(!o.simple){const lx=r.stair?X(G.stp==='U'?r.ix0+G.lw/2:G.stp==='V'?r.ix0+0.25:r.ix1-0.5):cx;s+=T(lx,cy+0.8,String(i+1),{fs:2.3,fw:700,a:'middle',halo:1});return}
   const nm=r.stair?'Stopnišče':r.n,ar=fm1(r.area)+' m²',len=Math.max(nm.length,ar.length);let fs=o.fs||2.3,rot=0;
   if(len*fs*0.52>wm-1){if(hm>wm&&len*fs*0.52<hm-1)rot=-90;else fs=Math.max(1.3,(wm-1)/(len*0.52))}
   if(rot)s+=T(cx-0.3,cy,nm,{fs,a:'middle',fw:600,rot,halo:1})+T(cx+fs*1.05,cy,ar,{fs:fs*0.9,a:'middle',rot,c:'#444',halo:1});
@@ -670,7 +680,7 @@ function sheet(id,w=297,h=210){
   F.rooms.forEach((q,i)=>{s+=T(x,y,String(i+1),{fs,fw:700})+T(x+5,y,q.stair?'Stopnišče':q.n,{fs})+T(R,y,fm1(q.area)+' m²',{fs,a:'end',c:'#666'});y+=lh});
   y+=1.5;s+=Ln(x,y-2.8,R,y-2.8,'#111',0.12)+T(x,y+0.6,'Neto',{fs:2.05,fw:700})+T(R,y+0.6,fm1(F.net)+' m²',{fs:2.05,a:'end',fw:700});y+=4.3;
   s+=T(x,y,'Bruto',{fs:2,c:'#666'})+T(R,y,fm1(G.W*G.D)+' m²',{fs:2,a:'end',c:'#666'});y+=4.1;s+=T(x,y,'Kota tal',{fs:2,c:'#666'})+T(R,y,kota(lvl(f)),{fs:2,a:'end',c:'#666'});y+=8;
-  if(G.stairs){s+=T(x,y,'STOPNICE',{fs:1.9,fw:700,ls:0.5});y+=4.2;s+=T(x,y,G.sd.n+' × '+fm1(G.sd.h)+' / '+G.sd.g+' cm · rama '+fm2((G.dN-0.22)/2)+' m',{fs:1.9,c:'#444'});y+=8}
+  if(G.stairs){s+=T(x,y,'STOPNICE',{fs:1.9,fw:700,ls:0.5});y+=4.2;s+=T(x,y,({U:'dvoramne s podestom',R:'enoramne, ravne',V:'zavite, ⌀ 2,00 m'})[G.stp]+' · '+G.sd.n+' × '+fm1(G.sd.h)+(G.stp==='V'?'':' / '+G.sd.g)+' cm',{fs:1.9,c:'#444'});y+=8}
   s+=T(x,y,'TLAKI',{fs:1.9,fw:700,ls:0.5});y+=3.2;
   for(const [p,l] of [['ft','teraco – dnevni del'],['fw','hrastov parket – zasebni del'],['fk','keramika – sanitarije']]){s+=Rc(x,y,7,4,'#fff','#999',0.08);if(p==='ft')for(const [a1,b1] of [[1,1],[3.2,2.4],[5.5,1.2],[2,3.2],[4.6,3.3],[6.2,2.6]])s+=`<circle cx="${x+a1}" cy="${y+b1}" r="0.18" fill="#aaa"/>`;if(p==='fw')for(let q=0.8;q<4;q+=0.8)s+=Ln(x,y+q,x+7,y+q,'#bbb',0.06);if(p==='fk')for(let q=1;q<7;q+=1)s+=Ln(x+q,y,x+q,y+4,'#ccc',0.06)+(q<4?Ln(x,y+q,x+7,y+q,'#ccc',0.06):'');s+=T(x+9,y+2.9,l,{fs:1.9,c:'#444'});y+=5.6}
   sub=FLN[f]+(f==='G'?' · spalni podest pod slemenom, odprt v dnevni prostor':f==='P'&&G.cP===0?' · en odprt bivalni prostor pod streho':'')+' · zunanje stene '+fm2(G.t)+' m';
@@ -875,7 +885,7 @@ const zs=z=>`background:${ZC[z]}`;
 function panel(){
  const S=state;let h='';
  if(step===0)h=`<h2>Kje bo stala tvoja hiška?</h2><p class="lead">Vpiši mere parcele in povej, s katere strani prideš do nje. Sever je vedno zgoraj.</p>`+num('pw','Širina parcele','10','60','0.5','m','vzhod–zahod')+num('pd','Globina parcele','10','60','0.5','m','sever–jug')+seg('road','Cesta je na',[['S','severu'],['J','jugu'],['V','vzhodu'],['Z','zahodu']])+num('odm','Odmik hiše od ceste','2','25','0.5','m')+tip('Mere parcele najdeš na e-Prostoru. Koliko moraš biti od meje, piše v občinskem OPN – pogosto 4 m.');
- if(step===1)h=`<h2>Kakšna bo tvoja hiška?</h2><p class="lead">Majhne hiše od 30 do 100 m²: strma streha, globok napušč, en material od tal do slemena in veliko kvadratno okno. Izberi tip, nato jo uglasi. V 3D jo vrtiš s prstom.</p><div class="tpl">${Object.entries(TPL).map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${S.tip===k}">${tico[k]}${t.l}<small>${t.d2}</small></button>`).join('')}</div>`+num('w','Širina hiše','5','14','0.25','m','vzhod–zahod')+num('d','Globina hiše','4.5','9','0.25','m','sever–jug')+`<div class="phi"><span>Razmerje tlorisa <b>1 : ${fm2(S.w/S.d)}</b><br><small>zlati rez = 1 : 1,618</small></span><button class="b ${Math.abs(S.w/S.d-PHI)<0.1?'':'y'}" id="phi">${Math.abs(S.w/S.d-PHI)<0.1?'✓ V zlatem rezu':'Uskladi z zlatim rezom'}</button></div>`+seg('vhod','Vhod v hišo',[['V','vzhod'],['Z','zahod'],['S','sever'],['J','jug']],'puščica na tlorisu')+(S.vhod==='J'&&all().G.cP>0?tip('Vhod z juga deluje, ko je pritličje en odprt prostor – sicer ostane na vzhodu.'):'')+seg('et','Etaže',[['1','Pritlična'],['2','P + 1']])+(+S.et===1?`<div class="grp"><label class="tgl">Spalna galerija pod slemenom<input type="checkbox" id="gal" ${S.gal?'checked':''}></label></div>`:'')+`<div class="grp"><label class="tgl">Svetlobni pas pod kapjo<input type="checkbox" id="svp" ${S.svp?'checked':''}></label></div>`+seg('roof','Streha',Object.entries(ROOF).map(([k,v])=>[k,v,ico[k]]),'globok napušč 75 cm')+num('nak','Naklon strehe',S.roof==='enokapnica'?'8':'25',S.roof==='enokapnica'?'25':'50','1','°')+(S.roof==='dvokapnica'?seg('sleme','Sleme poteka',[['x','vzhod–zahod'],['y','sever–jug']]):'')+seg('fas','Obloga hiše in strehe',Object.entries(FASN).map(([k,v])=>[k,v,`<i class="sw sq" style="background:${FAS[k].c}"></i>`]),'en material')+seg('acc','Okna in vrata',Object.entries(ACCN).map(([k,v])=>[k,v,`<i class="sw" style="background:${ACC[k]}"></i>`]));
+ if(step===1)h=`<h2>Kakšna bo tvoja hiška?</h2><p class="lead">Majhne hiše od 30 do 100 m²: strma streha, globok napušč, en material od tal do slemena in veliko kvadratno okno. Izberi tip, nato jo uglasi. V 3D jo vrtiš s prstom.</p><div class="tpl">${Object.entries(TPL).map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${S.tip===k}">${tico[k]}${t.l}<small>${t.d2}</small></button>`).join('')}</div>`+num('w','Širina hiše','5','14','0.25','m','vzhod–zahod')+num('d','Globina hiše','4.5','9','0.25','m','sever–jug')+`<div class="phi"><span>Razmerje tlorisa <b>1 : ${fm2(S.w/S.d)}</b><br><small>zlati rez = 1 : 1,618</small></span><button class="b ${Math.abs(S.w/S.d-PHI)<0.1?'':'y'}" id="phi">${Math.abs(S.w/S.d-PHI)<0.1?'✓ V zlatem rezu':'Uskladi z zlatim rezom'}</button></div>`+seg('vhod','Vhod v hišo',[['V','vzhod'],['Z','zahod'],['S','sever'],['J','jug']],'puščica na tlorisu')+(S.vhod==='J'&&all().G.cP>0?tip('Vhod z juga deluje, ko je pritličje en odprt prostor – sicer ostane na vzhodu.'):'')+seg('et','Etaže',[['1','Pritlična'],['2','P + 1']])+(+S.et===1?`<div class="grp"><label class="tgl">Spalna galerija pod slemenom<input type="checkbox" id="gal" ${S.gal?'checked':''}></label></div>`:'')+((+S.et===2||S.gal)?seg('stp','Stopnice',[['U','Dvoramne'],['R','Enoramne'],['V','Zavite']],'vedno z izstopom na vrhu')+(S.stp==='R'?tip('Enoramne stopnice so dolge približno 5 m – če je servisni pas pretesen, povečaj širino hiše.'):S.stp==='V'?tip('Zavite stopnice ⌀ 2 m prihranijo največ prostora.'):''):'')+`<div class="grp"><label class="tgl">Svetlobni pas pod kapjo<input type="checkbox" id="svp" ${S.svp?'checked':''}></label></div>`+seg('roof','Streha',Object.entries(ROOF).map(([k,v])=>[k,v,ico[k]]),'globok napušč 75 cm')+num('nak','Naklon strehe',S.roof==='enokapnica'?'8':'25',S.roof==='enokapnica'?'25':'50','1','°')+(S.roof==='dvokapnica'?seg('sleme','Sleme poteka',[['x','vzhod–zahod'],['y','sever–jug']]):'')+seg('fas','Obloga hiše in strehe',Object.entries(FASN).map(([k,v])=>[k,v,`<i class="sw sq" style="background:${FAS[k].c}"></i>`]),'en material')+seg('acc','Okna in vrata',Object.entries(ACCN).map(([k,v])=>[k,v,`<i class="sw" style="background:${ACC[k]}"></i>`]));
  if(step===2){const fl=floors().filter(f=>f!=='G');if(!fl.includes(uiF))uiF='P';const {G,L}=all(),b=bandFit(G,L[uiF]),tg=(S.rooms[uiF]||[]).reduce((s,r)=>s+(+r.a||0),0),ratio=Math.min(b.J.ratio,b.S.ratio);
   h=`<h2>Kdo bo kje živel?</h2><p class="lead">Sestavi svoj mix prostorov. V majhni hiši je manj več: en velik bivalni prostor in strnjeno servisno jedro. V 3D vidiš hiško od znotraj.</p>`+(G.gal?tip('Galerija za spanje se uredi sama nad servisnim jedrom.'):'');
   h+=fl.length>1?`<div class="ftab">${fl.map(f=>`<button type="button" data-fl="${f}" aria-pressed="${f===uiF}">${FLN[f]}</button>`).join('')}</div>`:'';
@@ -934,7 +944,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.sheet');
  if(d.sk){const st=+d.st,v=clamp(Math.round((+state[d.sk]+(+d.d)*st)/st)*st,+d.min,+d.max);soft();state[d.sk]=Math.round(v*100)/100;document.querySelectorAll(`[data-k="${d.sk}"]`).forEach(x=>x.value=state[d.sk]);upd(false);return}
  if(d.seg){snap();const v=d.seg==='et'?+d.v:d.v;state[d.seg]=v;if(d.seg==='roof')state.nak=v==='enokapnica'?15:40;if(d.seg==='et'&&v===2)state.gal=false;if(d.seg==='et'&&v===1){state.rooms.P=state.rooms.P.concat(state.rooms.N1||[]);state.rooms.N1=[]}if(step===1){cur='3d';mode3.inside=false}upd(true);return}
  if(d.fl){uiF=d.fl;if(cur==='3d')mode3={inside:true,fl:uiF};panel();view();return}
- if(d.tpl){snap();const t=TPL[d.tpl];state.pw=Math.max(+state.pw,Math.ceil(t.w+10));state.pd=Math.max(+state.pd,Math.ceil(t.d+16));Object.assign(state,{tip:d.tpl,w:t.w,d:t.d,et:t.et,gal:t.gal,svp:t.svp,klet:false,roof:t.roof,nak:t.nak,sleme:'x'});state.rooms={K:[],P:[],N1:[],N2:[]};for(const f in t.r)state.rooms[f]=t.r[f].map(r=>({...r,id:UID++}));uiF='P';if(step===1){cur='3d';mode3={inside:false}}else mode3={inside:true,fl:'P'};cam.R=0;upd(true);return}
+ if(d.tpl){snap();const t=TPL[d.tpl];state.pw=Math.max(+state.pw,Math.ceil(t.w+10));state.pd=Math.max(+state.pd,Math.ceil(t.d+16));Object.assign(state,{tip:d.tpl,w:t.w,d:t.d,et:t.et,gal:t.gal,svp:t.svp,stp:t.stp||'U',klet:false,roof:t.roof,nak:t.nak,sleme:'x'});state.rooms={K:[],P:[],N1:[],N2:[]};for(const f in t.r)state.rooms[f]=t.r[f].map(r=>({...r,id:UID++}));uiF='P';if(step===1){cur='3d';mode3={inside:false}}else mode3={inside:true,fl:'P'};cam.R=0;upd(true);return}
  if(d.zone){const r=findR(d.zone);if(r){snap();const o='DNSK';r.z=o[(o.indexOf(r.z)+1)%4];upd(true)}return}
  if(d.ra){const r=findR(d.ra);if(r){soft();r.a=clamp(Math.round(((+r.a||0)+(+d.d))*2)/2,1,80);upd(true)}return}
  if(d.del){const q=findI(d.del);if(q){snap();state.rooms[q[0]].splice(q[1],1);upd(true)}return}
