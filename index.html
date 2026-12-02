@@ -224,8 +224,8 @@ const FLN={K:'Klet',P:'Pritličje',G:'Galerija',N1:'Nadstropje',N2:'2. nadstropj
 const FLT={K:'TLORIS KLETI',P:'TLORIS PRITLIČJA',G:'TLORIS GALERIJE',N1:'TLORIS NADSTROPJA',N2:'TLORIS 2. NADSTROPJA'};
 const ZONE={D:'Dnevni (jug)',N:'Spalni (jug)',S:'Servisni (sever)',K:'Komunikacija (sever)'};
 const ZC={D:'#ffe39a',N:'#c9d8ff',S:'#ffd3cc',K:'#ececea'};
-const FAS={rdeca:{c:'#8e2b23',r:'#7a241d',k:'val',n:'oksidno rdeča valovita pločevina'},zelena:{c:'#8aa68e',r:'#6f8c74',k:'skodle',n:'žajbljevo zelene lesene skodle'},les:{c:'#b48d66',r:'#5e5a55',k:'deske',n:'naravne macesnove deske'},crna:{c:'#2f2f2f',r:'#262626',k:'deske',n:'črno obarvane lesene deske'}};
-const FASN={rdeca:'Rdeča pločevina',zelena:'Zelene skodle',les:'Naraven les',crna:'Črn les'};
+const FAS={rdeca:{c:'#8e2b23',r:'#7a241d',k:'val',n:'oksidno rdeča valovita pločevina'},zelena:{c:'#8aa68e',r:'#6f8c74',k:'skodle',n:'žajbljevo zelene lesene skodle'},les:{c:'#b48d66',r:'#5e5a55',k:'deske',n:'naravne macesnove deske'},crna:{c:'#2f2f2f',r:'#262626',k:'deske',n:'črno obarvane lesene deske'},bela:{c:'#f4f2ec',l:'#bdb9ae',r:'#3b3d40',k:'deske',n:'belo barvane lesene deske, streha temno siva pločevina'}};
+const FASN={rdeca:'Rdeča pločevina',zelena:'Zelene skodle',les:'Naraven les',crna:'Črn les',bela:'Bel les'};
 const ACC={bela:'#f1efe9',zelena:'#4f7a5c',rdeca:'#b3302a',rumena:'#e3ad2f',crna:'#1d1d1d'};
 const ACCN={bela:'Bela',zelena:'Zelena',rdeca:'Rdeča',rumena:'Rumena',crna:'Črna'};
 const PRE=[['Dnevni prostor',48,'D'],['Dnevna soba',30,'D'],['Kuhinja z jedilnico',22,'D'],['Jedilnica',12,'D'],['Delovna soba',10,'D'],['Hobi prostor',16,'D'],['Spalnica',15,'N'],['Otroška soba',12,'N'],['Soba za goste',11,'N'],['Kopalnica',7,'S'],['WC',2.5,'S'],['Shramba',4,'S'],['Garderoba',6,'S'],['Pralnica',5,'S'],['Tehnični prostor',6,'S'],['Klet – shramba',12,'S'],['Vetrolov',4,'K']];
@@ -589,9 +589,9 @@ function drawFacade(G,L,side,box,sc){
  const wp=[[X(0),Zs(-0.3)],[X(Lw),Zs(-0.3)],...top];
  s+=Pg(wp,'#fff','#111',0.22);
  {const F2=FAS[S.fas]||FAS.rdeca,pid='fp'+side,op='stroke-opacity=".75"';let pat='';
-  if(F2.k==='val')pat=`<pattern id="${pid}" width="${r2(0.16*k)}" height="10" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="10" stroke="${F2.c}" stroke-width="0.09" ${op}/></pattern>`;
-  if(F2.k==='deske')pat=`<pattern id="${pid}" width="${r2(0.2*k)}" height="10" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="10" stroke="${F2.c}" stroke-width="0.1" ${op}/></pattern>`;
-  if(F2.k==='skodle'){const w2=0.2*k,h2=0.2*k;pat=`<pattern id="${pid}" width="${r2(w2)}" height="${r2(2*h2)}" patternUnits="userSpaceOnUse"><path d="M0 ${r2(h2*0.55)} A${r2(w2/2)} ${r2(h2*0.45)} 0 0 0 ${r2(w2)} ${r2(h2*0.55)} M${r2(w2/2)} ${r2(h2)} V${r2(h2*1.55)} M${r2(-w2/2)} ${r2(h2*1.55)} A${r2(w2/2)} ${r2(h2*0.45)} 0 0 0 ${r2(w2/2)} ${r2(h2*1.55)} A${r2(w2/2)} ${r2(h2*0.45)} 0 0 0 ${r2(w2*1.5)} ${r2(h2*1.55)} M0 0 V${r2(h2*0.55)}" fill="none" stroke="${F2.c}" stroke-width="0.09" ${op}/></pattern>`}
+  if(F2.k==='val')pat=`<pattern id="${pid}" width="${r2(0.16*k)}" height="10" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="10" stroke="${F2.l||F2.c}" stroke-width="0.09" ${op}/></pattern>`;
+  if(F2.k==='deske')pat=`<pattern id="${pid}" width="${r2(0.2*k)}" height="10" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="10" stroke="${F2.l||F2.c}" stroke-width="0.1" ${op}/></pattern>`;
+  if(F2.k==='skodle'){const w2=0.2*k,h2=0.2*k;pat=`<pattern id="${pid}" width="${r2(w2)}" height="${r2(2*h2)}" patternUnits="userSpaceOnUse"><path d="M0 ${r2(h2*0.55)} A${r2(w2/2)} ${r2(h2*0.45)} 0 0 0 ${r2(w2)} ${r2(h2*0.55)} M${r2(w2/2)} ${r2(h2)} V${r2(h2*1.55)} M${r2(-w2/2)} ${r2(h2*1.55)} A${r2(w2/2)} ${r2(h2*0.45)} 0 0 0 ${r2(w2/2)} ${r2(h2*1.55)} A${r2(w2/2)} ${r2(h2*0.45)} 0 0 0 ${r2(w2*1.5)} ${r2(h2*1.55)} M0 0 V${r2(h2*0.55)}" fill="none" stroke="${F2.l||F2.c}" stroke-width="0.09" ${op}/></pattern>`}
   s+=`<defs>${pat}</defs>`+Pg(wp,F2.c,'none',0,'fill-opacity=".3"')+Pg(wp,`url(#${pid})`)}
  s+=Ln(X(0),Zs(0),X(Lw),Zs(0),'#111',0.1);
  for(const f of G.fl){if(f==='K')continue;for(const w of L[f].win){if(w.side!==side)continue;const z0=lvl(f)+w.sill,h1=Math.min(hm(w.a),hm(w.b)),h2=Math.max(hm(w.a),hm(w.b));
