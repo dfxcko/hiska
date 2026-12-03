@@ -284,7 +284,7 @@ function fillBand(items,x0,x1,y0,y1,band){
  return items.map(r=>{const w=(x1-x0)*r.a/tot,o={...r,x0:x,x1:x+w,y0,y1,band};x+=w;return o});
 }
 const PHI=(1+Math.sqrt(5))/2;
-function stairData(H){const n=Math.ceil(H/0.18-1e-9),h=H/n*100,g=Math.round(63-2*h),nf=Math.ceil((n-1)/2);return {n,h,g,nf,run:nf*g/100}}
+function stairData(H){const n=Math.ceil(H/0.20-1e-9),h=H/n*100,g=Math.round(63-2*h),nf=Math.ceil((n-1)/2);return {n,h,g,nf,run:nf*g/100}}
 const RMIN=[[/dnevni prostor/,20,3.0],[/spalnic/,12,2.8],[/otrošk|gost/,8,2.4],[/dnevn/,18,3.6],[/kuhinj.*jediln/,14,3.0],[/kuhinj/,8,2.2],[/kopal/,4,1.7],[/^wc/,1.2,0.9]];
 function furnish(r,ex={}){
  const S=r.band!=='S',x0=r.ix0,y0=r.iy0,y1=r.iy1,w=r.ix1-r.ix0,d=y1-y0,N=r.n.toLowerCase(),it=[],fail=[];
@@ -321,7 +321,7 @@ function roomLight(G,F,r){let A=0;for(const w of F.win){if(w.kind==='entry')cont
 function checks(G,L){const S=G.S,st=site(G),sd=G.sd,out=[],c=(ok,t,v,ref)=>out.push({ok,t,v,ref});
  const all2=G.fl.flatMap(f=>L[f].rooms.map(r=>({...r,f})));
  c(3.0-0.32>=2.5,'Svetla višina bivalnih prostorov ≥ 2,50 m',fm2(3.0-0.32)+' m','Pravilnik o min. tehn. zahtevah, 12. člen');
- if(G.stairs){c(sd.h<=19&&(G.stp==='V'||sd.g>=25),G.stp==='V'?'Stopnice v hiši: višina ≤ 19 cm':'Stopnice v hiši: višina ≤ 19 cm, globina ≥ 25 cm',sd.n+' × '+fm1(sd.h)+' / '+sd.g+' cm','Pravilnik, tabela stopnic');const s2=2*sd.h+sd.g;c(s2>=60&&s2<=65,'Udobna hoja: 2h + g = 60–65 cm',fm1(s2)+' cm','pravilo dolžine koraka');const rw=G.stp==='R'?1.0:G.stp==='V'?0.9:(G.dN-0.22)/2;c(rw>=0.9,'Širina stopniščne rame ≥ 0,90 m',fm2(rw)+' m','priporočilo');if(G.stp==='V'){const gw2=2*Math.PI*0.6*(330/360)/(sd.n-1);c(gw2>=0.2,'Zavite stopnice: nastop na hodni črti ≥ 20 cm',fm1(gw2*100)+' cm','priporočilo')}else c(true,'Izstopni podest na vrhu stopnic ≥ 1,00 m','podest '+fm2(G.la)+' m','varen izstop');c(true,'Ograja ≥ 1,00 m, odprtine ≤ 12 cm, ročaj ob stopnicah','predvideno','Pravilnik, 6. člen')}
+ if(G.stairs){c(sd.h<=20.01&&(G.stp==='V'||sd.g>=23),G.stp==='V'?'Notranje stopnice v hiši: višina ≤ 20 cm':'Notranje stopnice v hiši: višina ≤ 20 cm, globina ≥ 23 cm',sd.n+' × '+fm1(sd.h)+' / '+sd.g+' cm','Pravilnik, tabela stopnic');const s2=2*sd.h+sd.g;c(s2>=60&&s2<=65,'Udobna hoja: 2h + g = 60–65 cm',fm1(s2)+' cm','pravilo dolžine koraka');const rw=G.stp==='R'?1.0:G.stp==='V'?0.9:(G.dN-0.22)/2;c(rw>=0.9,'Širina stopniščne rame ≥ 0,90 m',fm2(rw)+' m','priporočilo');if(G.stp==='V'){const gw2=2*Math.PI*0.6*(330/360)/(sd.n-1);c(gw2>=0.2,'Zavite stopnice: nastop na hodni črti ≥ 20 cm',fm1(gw2*100)+' cm','priporočilo')}else c(true,'Izstopni podest na vrhu stopnic ≥ 1,00 m','podest '+fm2(G.la)+' m','varen izstop');c(true,'Ograja ≥ 1,00 m, odprtine ≤ 12 cm, ročaj ob stopnicah','predvideno','Pravilnik, 6. člen')}
  const sh=all2.filter(r=>/shramb/i.test(r.n)).reduce((s,r)=>s+r.area,0);c(sh>=3,'Shramba ≥ 3 m²',fm1(sh)+' m²','Pravilnik, 10. člen');
  c(all2.some(r=>/kopal/i.test(r.n)),'Ločen prostor za osebno higieno',all2.some(r=>/kopal/i.test(r.n))?'kopalnica':'manjka','Pravilnik, 10. člen');
  c(all2.some(r=>r.corr||/vetrolov|hodnik/i.test(r.n)),'Predprostor ob vhodu','hodnik / vetrolov','Pravilnik, 10. člen');
@@ -370,7 +370,9 @@ function galleryLayout(G){
  for(const r of rooms)if(!r.stair){const q=furnish(r,{w:near(r.x0,t),e:near(r.x1,W-t)});r.furn=q.it;r.fail=q.fail}
  doors.push({x:st.ix0,y:st.y0,w:st.ix1-st.ix0,dir:0});
  const gd=rooms[2];if(gd){const dw=Math.min(0.8,gd.ix1-gd.ix0-0.2);if(dw>=0.5)doors.push({x:gd.ix0+(gd.ix1-gd.ix0-dw)/2,y:gd.y0,w:dw,dir:1})}
- const sd=G.S.vhod==='Z'?'V':'Z',dd=y2-t,q=Math.min(1.6,dd-0.6);if(q>=1)win.push({side:sd,a:t+(dd-q)/2,b:t+(dd+q)/2,sill:0.5,h:q,kind:'win',f:'G'});
+ {const zT=(u,v)=>G.Hw+roofZ(G,u,v),gab=!(G.S.roof==='dvokapnica'&&G.S.sleme==='y'),sd=gab?(G.S.vhod==='Z'?'V':'Z'):'J',uw=sd==='V'?W-t:t,lo=gab?t+0.2:gx0+0.2,hi=gab?y2-0.2:gx1-0.2,zz=(p)=>gab?zT(uw,p):zT(p,t);let best=null;
+  for(let q=1.6;q>=0.999&&!best;q-=0.1)for(const sill of [0.5,0.3])for(let c=lo+q/2;c<=hi-q/2+1e-9;c+=0.05){const m=Math.min(zz(c-q/2),zz(c+q/2))-0.3-(2.75+sill+q);if(m>=0&&(!best||m>best.m))best={m,a:c-q/2,b:c+q/2,q,sill}}
+  if(best)win.push({side:sd,a:best.a,b:best.b,sill:best.sill,h:best.q,kind:'win',f:'G'})}
  clearDoors(G,rooms,doors,win);
  const voids=[{x0:G.S.vhod==='Z'?t:gx1,x1:G.S.vhod==='Z'?gx0:W-t,y0:t,y1:D-t}];
  return {f:'G',rooms,win:mergeWin(win),doors,deck:null,voids,cf:0,y1:y2,y2,net:rooms.filter(r=>!r.stair).reduce((s,r)=>s+r.area,0)};
@@ -823,11 +825,15 @@ function scene3D(G,L,mode={}){
   const pp={V:[W+2.4,ec-1.6],Z:[-2.4,ec-1.6],S:[ec+1.6,D+2.4],J:[ec+1.6,-3.6]}[es];bills.push({k:'person',p:P([pp[0],pp[1],-0.3]),h:1.75});
  }else{
   const f0=mode.fl&&L[mode.fl]?mode.fl:'P',hh=1.15;
+  const stair3=(r,zf)=>{const sd=G.sd,g=sd.g/100,h=sd.h/100,H=sd.n*h,wc='#c9a77c',ym=(r.iy0+r.iy1)/2;
+   if(G.stp==='U'){const x0=r.ix0+G.lw,xr=x0+sd.run,n1=sd.nf;for(let i=1;i<=n1;i++){const xa=Math.max(x0,xr-i*g),xb=xr-(i-1)*g;box(xa,xb,r.iy0,ym-0.04,zf,zf+i*h,wc)}box(r.ix0,x0,r.iy0,r.iy1,zf,zf+n1*h,wc);for(let j=1;j<sd.n-n1;j++)box(x0+(j-1)*g,Math.min(xr,x0+j*g),ym+0.04,r.iy1,zf,zf+(n1+j)*h,wc)}
+   else if(G.stp==='R'){const xs=r.ix0+0.15,y0=r.iy1-1.0;for(let i=1;i<sd.n;i++)box(xs+(i-1)*g,xs+i*g,y0,r.iy1,zf,zf+i*h,wc)}
+   else{const cx=r.ix0+1.1,cy=ym,th0=-75*Math.PI/180,dt=330*Math.PI/180/(sd.n-1);box(cx-0.05,cx+0.05,cy-0.05,cy+0.05,zf,zf+H,'#333');for(let i=0;i<sd.n-1;i++){const a1=th0+i*dt,a2=a1+dt,z=zf+(i+1)*h,pt=(rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a),z];face([pt(0.08,a1),pt(1.0,a1),pt(1.0,a2),pt(0.08,a2)],wc,[0,0,1]);face([pt(0.08,a1),pt(1.0,a1),[cx+Math.cos(a1),cy+Math.sin(a1),z-0.05],[cx+0.08*Math.cos(a1),cy+0.08*Math.sin(a1),z-0.05]].reverse(),shade(wc,0.8))}}};
   const drawF=(f,zf,x0,x1,lab=true)=>{const F=L[f];
    if(zf>0)box(x0,x1,0,D,f==='G'?0:-0.3,zf-0.02,'#eceae5');
-   const sl=face([[x0,0,zf],[x1,0,zf],[x1,D,zf],[x0,D,zf]],'#2b2b2b',[0,0,1]);
+   const sl=face([[x0,0,zf],[x1,0,zf],[x1,D,zf],[x0,D,zf]],'#2b2b2b',[0,0,1],zf<=0.01?{bg:1}:{});
    for(const r of F.rooms){dec(sl,[[r.ix0,r.iy0,zf],[r.ix1,r.iy0,zf],[r.ix1,r.iy1,zf],[r.ix0,r.iy1,zf]],r.stair?'#d9d9d9':ZC[r.z]);
-    if(r.stair)for(let x=r.ix0+1;x<r.ix1;x+=0.27)dec(sl,[[x,r.iy0,zf],[x+0.03,r.iy0,zf],[x+0.03,r.iy1,zf],[x,r.iy1,zf]],'#888');
+        if(r.stair&&f==='P'&&G.stairs)stair3(r,zf);else if(r.stair)for(let x=r.ix0+1;x<r.ix1;x+=0.27)dec(sl,[[x,r.iy0,zf],[x+0.03,r.iy0,zf],[x+0.03,r.iy1,zf],[x,r.iy1,zf]],'#888');
     if(lab)labels.push({p:P([(r.ix0+r.ix1)/2,(r.iy0+r.iy1)/2,zf+0.1]),t:r.stair?'Stopnišče':r.n,a:fm1(r.area)+' m²'})}
    const wL=x0<0.01,wR=x1>W-0.01;box(x0,x1,0,t,zf,zf+hh,'#f4f3ef');box(x0,x1,D-t,D,zf,zf+hh,'#f4f3ef');if(wL)box(0,t,t,D-t,zf,zf+hh,'#f4f3ef');if(wR)box(W-t,W,t,D-t,zf,zf+hh,'#f4f3ef');
    if(f==='G'){const rx=wL?x1:x0;box(rx-0.03,rx+0.03,t,D-t,zf,zf+1.0,'#9a7b55')}
@@ -852,7 +858,7 @@ function render3D(ctx,w,h,cam,sc,hour){
  if(sv[2]>0.06){const k=-1/sv[2],off=hh=>[sv[0]*k*hh,sv[1]*k*hh];const o=off(sc.ht),pts=sc.foot.concat(sc.foot.map(q=>[q[0]+o[0],q[1]+o[1]]));poly(hull(pts).map(q=>[q[0],q[1],-0.27]),'rgba(30,40,25,.28)');
   for(const b of sc.bills)if(b.k==='tree'){const o2=off(b.h),c=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;c.push([b.p[0]+o2[0]+Math.cos(a)*b.r,b.p[1]+o2[1]+Math.sin(a)*b.r*0.8,-0.27])}poly(c,'rgba(30,40,25,.22)')}}
  const it=[];
- for(const fc of sc.faces){const c=[0,1,2].map(i=>fc.p.reduce((s,q)=>s+q[i],0)/fc.p.length);if(V3.dot(fc.n,V3.sub(C,c))<=0)continue;it.push({z:V3.dot(V3.sub(c,C),f),fc})}
+ for(const fc of sc.faces){const c=[0,1,2].map(i=>fc.p.reduce((s,q)=>s+q[i],0)/fc.p.length);if(V3.dot(fc.n,V3.sub(C,c))<=0)continue;it.push({z:fc.bg?1e9:V3.dot(V3.sub(c,C),f),fc})}
  for(const b of sc.bills)it.push({z:V3.dot(V3.sub([b.p[0],b.p[1],b.p[2]+b.h/2],C),f)+0.5,b});
  it.sort((a,b)=>b.z-a.z);
  for(const x of it){
