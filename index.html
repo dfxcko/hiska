@@ -138,7 +138,8 @@ input[type=text]{width:100%;min-height:50px;border:2.5px solid var(--ink);border
 .stage.full .sheet{display:grid;place-items:center}.stage.full .sheet svg{height:auto;max-height:100%;width:auto;max-width:100%;aspect-ratio:297/210}
 .ov3{position:absolute;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .ov3>*{pointer-events:auto}
-.tl{left:10px;top:10px}.tr{right:10px;top:10px}.bl{left:10px;right:10px;bottom:10px;align-items:center}
+.tl{left:10px;top:10px}.tr{right:10px;top:10px}
+@media(max-width:640px){.tl{right:10px}.tr{top:auto;bottom:64px}}.bl{left:10px;right:10px;bottom:10px;align-items:center}
 .pill{min-height:38px;padding:5px 12px;border:2px solid #111;background:rgba(255,255,255,.94);color:#111;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer}
 .pill[aria-pressed=true]{background:#111;color:#fff}
 .sun{flex:1;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);border:2px solid #111;border-radius:999px;padding:4px 14px;color:#111;font-size:14px;font-weight:600;max-width:420px}
@@ -838,7 +839,7 @@ function scene3D(G,L,mode={}){
    const wL=x0<0.01,wR=x1>W-0.01;box(x0,x1,0,t,zf,zf+hh,'#f4f3ef');box(x0,x1,D-t,D,zf,zf+hh,'#f4f3ef');if(wL)box(0,t,t,D-t,zf,zf+hh,'#f4f3ef');if(wR)box(W-t,W,t,D-t,zf,zf+hh,'#f4f3ef');
    if(f==='G'){const rx=wL?x1:x0;box(rx-0.03,rx+0.03,t,D-t,zf,zf+1.0,'#9a7b55')}
    for(const r of F.rooms)for(const fu of (r.furn||[]))box(fu.r[0],fu.r[2],fu.r[1],fu.r[3],zf+0.02,zf+0.02+Math.min(fu.h,1.05),fu.c);
-   for(const r of F.rooms){if(!near(r.x1,W-t)&&r.x1<x1-0.1)box(r.x1-0.06,r.x1+0.06,r.y0,r.y1,zf,zf+hh*0.85,'#ffffff');if(!near(r.y1,D-t))box(Math.max(r.x0,x0),Math.min(r.x1,x1),r.y1-0.06,r.y1+0.06,zf,zf+hh*0.85,'#ffffff')}};
+   for(const r of F.rooms){if(!near(r.x1,W-t)&&r.x1<x1-0.1)box(r.x1-0.06,r.x1+0.06,r.y0,r.y1,zf,zf+hh*0.85,'#ffffff');if(!near(r.y1,D-t)){let sg=[[Math.max(r.x0,x0),Math.min(r.x1,x1)]];for(const q of F.rooms)if(q.stair&&near(q.y0,r.y1))sg=sg.flatMap(([u,v])=>v<=q.x0||u>=q.x1?[[u,v]]:[[u,q.x0],[q.x1,v]].filter(([p1,p2])=>p2-p1>0.05));for(const [u,v] of sg)box(u,v,r.y1-0.06,r.y1+0.06,zf,zf+hh*0.85,'#ffffff')}}};
   if(f0==='G'){drawF('P',0,0,W,false);const gx0=S.vhod==='Z'?W-t-G.gw:0,gx1=S.vhod==='Z'?W:t+G.gw;drawF('G',lvl('G'),gx0,gx1)}else drawF(f0,lvl(f0),0,W);
  }
  const ht=Hw+(flat?rt+0.3:Math.max(0,...[0.25,0.5,0.75].map(a=>roofZ(G,W*a,D/2)))*0.7+rt);
